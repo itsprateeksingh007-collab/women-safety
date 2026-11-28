@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050309">
+<title>Aegis — Women's Safety Mode</title>
+<style>
+:root{
+  --bg:#050309; --card:#0d0a16; --line:rgba(255,255,255,.09); --txt:#eeeaff; --mut:#9a94b8;
+  --cobalt:#1400F6; --ok:#12b76a; --danger:#e11d58;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,40px);
+  background:linear-gradient(#000c,#0000);pointer-events:none}
+.nav>*{pointer-events:auto}
+.brand{font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8aa0ff,#1400F6 60%,#07003a);box-shadow:0 0 18px #1400f688}
+.nav nav{display:flex;gap:22px;font-size:14px;color:#cfcaf0}
+.nav nav a{text-decoration:none;opacity:.85}.nav nav a:hover{opacity:1}
+@media(max-width:560px){.nav nav a:nth-child(3){display:none}}
+
+/* ---------- hero (Cobalt Sprite) ---------- */
+#hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden;background:#000}
+#host{position:absolute;inset:0;overflow:hidden;display:flex;background:#000}
+#host canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-copy{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 clamp(18px,5vw,64px) clamp(28px,6vh,64px);pointer-events:none;
+  background:linear-gradient(transparent,#000a 55%)}
+.hero-copy>*{pointer-events:auto}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9fb0ff;margin:0 0 10px}
+.hero-copy h1{margin:0 0 12px;font-size:clamp(30px,5.2vw,64px);line-height:1.02;letter-spacing:-.02em;max-width:14em}
+.hero-copy p.sub{margin:0 0 22px;color:#bdb8dc;max-width:34em;font-size:clamp(14px,1.5vw,17px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- Velour keys (button system) ---------- */
+.vk{
+  --c1:#6f86ff; --c2:#1400F6; --c3:#0b0090; --hem:#07004f; --glow:#1400f6;
+  --mx:70%; --my:12%; --tx:0px; --ty:0px;
+  position:relative;appearance:none;border:0;cursor:pointer;color:#e9eeff;font:800 15px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;
+  padding:18px 30px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:
+    radial-gradient(120% 140% at var(--mx) var(--my), rgba(190,208,255,.55), rgba(190,208,255,0) 52%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(180deg,var(--c2),var(--c3));
+  box-shadow:
+    inset 0 1px 0 rgba(220,230,255,.55), inset 0 0 0 1px rgba(255,255,255,.06), inset 0 -12px 20px rgba(0,0,30,.45),
+    0 4px 0 var(--hem), 0 16px 30px -6px color-mix(in srgb,var(--glow) 55%,transparent);
+  text-shadow:0 1px 0 rgba(0,0,40,.5);
+  transform:translate(var(--tx),var(--ty)) scale(1);
+  transition:transform .5s cubic-bezier(.34,1.8,.5,1), box-shadow .3s, filter .3s;
+  -webkit-tap-highlight-color:transparent;
+}
+.vk.puff{transform:translate(var(--tx),var(--ty)) scale(1.07);filter:saturate(1.15) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(235,240,255,.7), inset 0 0 0 1px rgba(255,255,255,.1), inset 0 -16px 24px rgba(0,0,30,.4),
+    0 5px 0 var(--hem), 0 24px 40px -8px color-mix(in srgb,var(--glow) 70%,transparent)}
+.vk:active{transform:translate(var(--tx),calc(var(--ty) + 3px)) scale(.95);transition-duration:.12s;
+  box-shadow:inset 0 10px 22px rgba(0,0,30,.55), 0 1px 0 var(--hem)}
+.vk:focus-visible{outline:2px solid #9fb0ff;outline-offset:4px}
+.vk.danger{--c1:#ff7aa2;--c2:#e11d58;--c3:#8f0a35;--hem:#5a0420;--glow:#e11d58}
+.vk.ok{--c1:#6ee7b0;--c2:#12b76a;--c3:#0a6b3d;--hem:#053f24;--glow:#12b76a}
+.vk.ghost{--c2:#2a2540;--c3:#16122a;--hem:#0a0816;--glow:#5a4fd0;color:#cfcaf0}
+.vk.sm{padding:11px 16px;font-size:12px}
+.vk.xl{padding:26px 44px;font-size:18px}
+.vk[disabled]{opacity:.5;pointer-events:none}
+
+/* ---------- app ---------- */
+main{max-width:1120px;margin:0 auto;padding:clamp(40px,8vw,96px) clamp(16px,4vw,40px) 60px}
+.sec-h{margin:0 0 6px;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.02em}
+.sec-p{margin:0 0 28px;color:var(--mut);max-width:44em}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.card{grid-column:span 6;background:linear-gradient(180deg,#120e20,var(--card));border:1px solid var(--line);border-radius:24px;padding:24px;position:relative}
+.card.wide{grid-column:span 12}
+@media(max-width:820px){.card{grid-column:span 12}}
+.card h3{margin:0 0 4px;font-size:18px}
+.card .step{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8ea0ff;margin-bottom:6px}
+.card p.hint{margin:0 0 16px;color:var(--mut);font-size:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;letter-spacing:.04em}
+input,select{width:100%;background:#0a0814;border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:13px 14px;font:inherit;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#5b6cff;box-shadow:0 0 0 3px #1400f633}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:90px 1fr;gap:12px}
+.actions{margin-top:18px}
+.clist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.clist li{display:flex;align-items:center;gap:12px;background:#0a0814;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.clist .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:radial-gradient(circle at 35% 30%,#7f93ff,#1400F6);flex:none}
+.clist .nm{font-weight:700;font-size:15px}.clist .ph{font-size:12.5px;color:var(--mut)}
+.clist .grow{flex:1;min-width:0}
+.ib{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:6px;border-radius:10px}
+.ib:hover{color:#fff;background:#ffffff10}
+.ib.on{color:#ffc53d}
+.empty{color:var(--mut);font-size:14px;padding:10px 2px}
+
+/* safety mode */
+.safety-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 0 4px}
+.status-pill{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.status-pill b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut);background:#0a0814;display:inline-flex;gap:7px;align-items:center}
+.chip:before{content:"";width:7px;height:7px;border-radius:50%;background:#4a4560}
+.chip.ok{color:#9af0c6}.chip.ok:before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.chip.warn{color:#ffd58a}.chip.warn:before{background:#ffb020}
+.chip.bad{color:#ff9bb7}.chip.bad:before{background:var(--danger)}
+.meter{height:10px;border-radius:99px;background:#0a0814;border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3e56ff,#e11d58);border-radius:99px;transition:width .08s linear}
+input[type=range]{padding:0;height:28px;accent-color:#4b5cff;background:none;border:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:6px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--txt);font-size:14px}
+.check input{width:18px;height:18px;accent-color:#4b5cff}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:#a8b4ff;font-size:14px}
+.loc{font-variant-numeric:tabular-nums;font-size:15px}
+.loc a{color:#9fb0ff}
+.hist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;font-size:13px;color:var(--mut)}
+.hist li{padding:9px 12px;background:#0a0814;border:1px solid var(--line);border-radius:12px}
+.dial{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:6px}
+.note{font-size:13.5px;color:var(--mut);margin:18px 0 0}
+.note b{color:#d8d3f5}
+.warnbox{margin-top:16px;border:1px solid #ffb02055;background:#ffb0200d;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#f3dca8}
+footer{padding:30px;text-align:center;color:#6f6a8a;font-size:13px}
+
+/* ---------- alert overlay ---------- */
+#alert{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:auto;
+  background:radial-gradient(120% 90% at 50% 20%,#4a0620,#12020a 70%);}
+#alert.pulse:before{content:"";position:fixed;inset:0;background:#e11d58;opacity:0;animation:pl 1s infinite;pointer-events:none}
+@keyframes pl{50%{opacity:.18}}
+.al-inner{position:relative;max-width:560px;width:100%;text-align:center}
+.al-k{color:#ffb3c8;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:0 0 10px}
+#alCount{font-size:clamp(96px,28vw,180px);font-weight:900;line-height:1;letter-spacing:-.04em;margin:6px 0}
+#alMsg{white-space:pre-wrap;text-align:left;background:#00000055;border:1px solid #ffffff20;border-radius:16px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#ffe1ea}
+.al-btns{display:grid;gap:10px;margin:14px 0}
+.al-rec{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#00000040;border:1px solid #ffffff1c;border-radius:16px;padding:10px 12px;text-align:left}
+.al-rec span{font-weight:700}
+.al-rec .row{gap:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:200;background:#1b1730;border:1px solid #ffffff22;padding:12px 18px;border-radius:14px;font-size:14px;max-width:90vw;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#hero"><i></i>Aegis</a>
+  <nav><a href="#setup">Setup</a><a href="#safety">Safety mode</a><a href="#help">Help</a></nav>
+</header>
+
+<!-- ============ FRONT PAGE: Cobalt Sprite ============ -->
+<section id="hero">
+  <div id="host">
+    <canvas id="c"></canvas>
+    <div id="fallback"></div>
+  </div>
+  <div class="hero-copy">
+    <p class="eyebrow">Women's safety · on your phone</p>
+    <h1>Someone is always looking out for you.</h1>
+    <p class="sub">Turn on Safety Mode and Aegis watches for a hard jerk or fall. If it happens, your favourite contacts get an instant alert with your live location.</p>
+    <div class="row">
+      <a class="vk xl" href="#safety">Start safety mode</a>
+      <a class="vk ghost" href="#setup">Set up contacts</a>
+    </div>
+  </div>
+</section>
+
+<main>
+  <h2 class="sec-h" id="setup">Set up in a minute</h2>
+  <p class="sec-p">Connect your number, choose the people who should hear from you first, then switch Safety Mode on. Everything is stored only on this device.</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="step">Step 1</div>
+      <h3>Connect your number</h3>
+      <p class="hint">Shown in the alert so your contacts can call you back.</p>
+      <label for="pName">Your name</label>
+      <input id="pName" autocomplete="name" placeholder="e.g. Ananya">
+      <div class="three">
+        <div><label for="pCc">Code</label><input id="pCc" value="+91" inputmode="tel"></div>
+        <div><label for="pPhone">Your mobile number</label><input id="pPhone" type="tel" autocomplete="tel-national" placeholder="98765 43210"></div>
+      </div>
+      <div class="actions row"><button class="vk" id="saveProfile">Save my number</button><span id="profileOk" class="chip" hidden>Saved</span></div>
+    </section>
+
+    <section class="card">
+      <div class="step">Step 2</div>
+      <h3>Favourite contacts</h3>
+      <p class="hint">Starred ★ contacts receive the alert. Add family, friends, anyone you trust.</p>
+      <div class="two">
+        <div><label for="cName">Name</label><input id="cName" placeholder="Mom"></div>
+        <div><label for="cPhone">Number</label><input id="cPhone" type="tel" placeholder="98765 43210"></div>
+      </div>
+      <div class="actions"><button class="vk" id="addContact">Add favourite</button></div>
+      <ul class="clist" id="clist"></ul>
+    </section>
+
+    <section class="card wide" id="safety">
+      <div class="step">Step 3</div>
+      <div class="safety-hero">
+        <h3 style="font-size:24px">Safety Mode</h3>
+        <button class="vk xl" id="modeBtn">Safety mode: off</button>
+        <div class="status-pill" id="modeStatus">Currently <b>off</b></div>
+        <div class="chips">
+          <span class="chip" id="chipMotion">Motion sensor</span>
+          <span class="chip" id="chipLoc">Location</span>
+          <span class="chip" id="chipWake">Screen awake</span>
+          <span class="chip" id="chipFavs">Favourites</span>
+        </div>
+      </div>
+
+      <div class="opts">
+        <div>
+          <label for="sens">Jerk sensitivity: <b id="sensVal"></b></label>
+          <input type="range" id="sens" min="1" max="10" step="1">
+          <div class="meter" title="Live motion"><i id="meter"></i></div>
+          <div class="hint" style="margin:6px 0 0;font-size:12px;color:var(--mut)">Bar shows live motion. It fires when the bar fills.</div>
+        </div>
+        <div>
+          <label for="cd">Time to cancel a false alarm</label>
+          <select id="cd"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select>
+          <label class="check"><input type="checkbox" id="siren"> Loud siren during the countdown</label>
+        </div>
+      </div>
+
+      <details>
+        <summary>Advanced: fully automatic SMS (webhook)</summary>
+        <p class="hint" style="margin-top:10px">A web page cannot silently send an SMS by itself. To send with no tap at all, point this to your own endpoint (for example a Twilio function) that accepts a JSON POST with <code>message</code>, <code>location</code> and <code>recipients</code>.</p>
+        <label for="hook">Webhook URL (optional)</label>
+        <input id="hook" type="url" placeholder="https://your-server.example/alert">
+      </details>
+
+      <div class="actions row" style="margin-top:22px">
+        <button class="vk ghost" id="simBtn">Simulate hard jerk (test)</button>
+        <button class="vk danger" id="sosBtn">SOS now</button>
+      </div>
+
+      <div class="warnbox">Keep this page open with the screen on while Safety Mode is running. Phones pause web sensors when locked or when the browser is in the background. Open the page over <b>HTTPS</b> (or localhost) so the browser allows motion and location.</div>
+    </section>
+
+    <section class="card">
+      <div class="step">Live</div>
+      <h3>Your location</h3>
+      <p class="hint">This is the position that gets sent.</p>
+      <div class="loc" id="locBox">Not tracking yet.</div>
+    </section>
+
+    <section class="card">
+      <div class="step">Log</div>
+      <h3>Recent alerts</h3>
+      <p class="hint">Stored on this device.</p>
+      <ul class="hist" id="hist"></ul>
+      <div class="actions"><button class="vk ghost sm" id="clearHist">Clear log</button></div>
+    </section>
+
+    <section class="card wide" id="help">
+      <div class="step">Help</div>
+      <h3>Call for help directly (India)</h3>
+      <div class="dial">
+        <a class="vk danger" href="tel:112">Emergency · 112</a>
+        <a class="vk" href="tel:1091">Women helpline · 1091</a>
+        <a class="vk" href="tel:181">Women helpline · 181</a>
+      </div>
+      <p class="note"><b>How an alert works:</b> a sudden hard jerk starts a countdown with vibration. If you do not tap “I'm safe”, Aegis fetches a fresh GPS fix and prepares one message for every starred contact, then opens your SMS app with all of them filled in. WhatsApp and call buttons for each contact are shown too. Aegis is a helper, not a replacement for emergency services.</p>
+    </section>
+  </div>
+</main>
+
+<footer>Aegis · data never leaves your device unless an alert is sent.</footer>
+
+<!-- ============ ALERT OVERLAY ============ -->
+<div id="alert" hidden role="alertdialog" aria-live="assertive" aria-label="Safety alert">
+  <div class="al-inner">
+    <div id="alPhase1">
+      <p class="al-k" id="alReason"></p>
+      <div id="alCount">10</div>
+      <p>Alerting your favourites in <b id="alSecs"></b> seconds</p>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="vk ok xl" id="alCancel">I'm safe · cancel</button>
+        <button class="vk danger" id="alNow">Send now</button>
+      </div>
+    </div>
+    <div id="alPhase2" hidden>
+      <p class="al-k" id="alState">Alert ready</p>
+      <h2 style="margin:0 0 12px" id="alTitle"></h2>
+      <pre id="alMsg"></pre>
+      <div id="alMeta" class="note" style="text-align:left"></div>
+      <div class="al-btns" id="alBtns"></div>
+      <div class="row" style="justify-content:center">
+        <button class="vk" id="alAll">Text everyone</button>
+        <button class="vk ghost" id="alClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- ============ Cobalt Sprite (front page) ============ -->
+<script>
+/* Cobalt Sprite — standalone HTML port of the Originkit MarbleSprite component.
+   A sky-blue sprite with pill eyes sealed in a glass capsule (clear top, frosted
+   bottom). It looks at the cursor, blinks, and the capsule leans toward it. */
+
+/* ----------------------------------------------------------- config */
+
+var PROPS = {
+  face: "eyes",          // "eyes" | "none"
+  background: "#000000",
+  scale: 82,             // capsule size, % (100 = 71% of the frame's shorter side)
+  spriteColor: "#1400F6",
+  frost: 5,              // 0-10, 0 = clear glass, 5 = reference
+  follow: "page",       // "page" | "frame" | "off"
+  reach: 10,             // 0-10
+  lean: 10,              // 0-10
+  blink: 10,             // 0-10
+  float: 15              // 0-15
+};
+
+var ADV = {
+  restX: 12, restY: 10, roll: -10, maxTurn: 38,
+  seamAngle: 55, seamTilt: 64, seamOffset: -5,
+  shell: 4.5, lip: 6, spriteSize: 59.3,
+  eyeGap: 45, eyeLength: 34, eyeWidth: 10, eyeColor: "#F3F2F8",
+  lightAngle: 0, gloss: 100, glow: 100, grain: 100,
+  followMs: 90, blinkMs: 150
+};
+
+/* ----------------------------------------------------------- shaders */
+
+var VERT = `
+attribute vec2 aPos;
+void main() {
+    gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`;
+
+var FRAG = `
+uniform vec2  uCenter;   // capsule centre, device px
+uniform float uRadius;   // capsule radius, device px
+uniform vec3  uSeamN;    // seam plane normal, view space, toward the clear half
+uniform float uSeamD;
+uniform float uRi;       // inner radius of the shell
+uniform float uLip;      // inner radius of the seam lip
+uniform vec3  uBallC;
+uniform float uBallR;
+uniform mat3  uRot;      // sprite local -> view
+uniform vec4  uEye;      // half gap, half segment length, half width (rad), openness
+uniform float uFace;
+uniform vec3  uBall;
+uniform vec3  uEyeCol;
+uniform vec3  uBg;
+uniform float uFrost;    // 0 clear, 1 the reference, 2 near opaque milk
+uniform float uGloss;
+uniform float uGlow;
+uniform float uGrain;
+uniform vec2  uLight;    // cos, sin of the studio's roll
+uniform float uDpr;
+uniform float uTime;
+
+const float IOR = 1.5;
+
+float hash13(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+
+/* ------------------------------------------------------------ studio */
+
+float stad(vec2 m, vec2 c, float a, float hl, float hw, float blur) {
+    vec2 d = m - c;
+    float ca = cos(a), sa = sin(a);
+    vec2 q = vec2(ca * d.x + sa * d.y, -sa * d.x + ca * d.y);
+    q.x = max(abs(q.x) - hl, 0.0);
+    float w = hw + blur;
+    float k = length(q) / w;
+    float v = smoothstep(1.0, 0.6, k) * 0.8 + exp(-k * k * 0.9) * 0.2;
+    return v * (hw / w) * ((hl + hw) / (hl + w));
+}
+
+vec2 polar(float r, float deg) {
+    float a = radians(deg);
+    return r * vec2(cos(a), sin(a));
+}
+
+vec3 env(vec3 R, float blur, float ring, float mz, float upper) {
+    vec3 h = R + vec3(0.0, 0.0, 1.0);
+    float lh = length(h);
+    vec2 m = lh > 1e-4 ? h.xy / lh : normalize(R.xy + 1e-6);
+    m *= mz;
+    m = vec2(uLight.x * m.x + uLight.y * m.y, -uLight.y * m.x + uLight.x * m.y);
+    float rm = length(m);
+
+    vec3 c = vec3(0.0);
+    float mg = 0.3 + blur * 3.0;
+    if (m.x > -0.25 - mg && m.y > 0.25 - mg) {
+        float s = 0.0;
+        s += stad(m, polar(0.884, 92.7), radians(161.0), 0.040, 0.024, blur) * upper;
+        s += stad(m, polar(0.839, 73.1), radians(149.0), 0.130, 0.040, blur) * upper;
+        s += stad(m, polar(0.892, 61.1), radians(144.0), 0.145, 0.033, blur) * upper;
+        s += stad(m, polar(0.884, 33.4), radians(120.0), 0.160, 0.036, blur) * 0.9;
+        s += stad(m, polar(0.825, 34.2), radians(116.0), 0.105, 0.040, blur);
+        c = vec3(1.0, 0.99, 0.98) * 30.0 * s;
+    }
+
+    c += vec3(0.93, 0.95, 1.0) * 3.2 * smoothstep(0.982, 0.999, rm) * ring;
+    c += vec3(0.9, 0.93, 1.0) * 0.05 * smoothstep(-0.2, 0.9, m.y) * (1.0 - rm * rm * 0.5);
+    return c;
+}
+
+float fres(float c) {
+    c = clamp(c, 0.0, 1.0);
+    return 0.04 + 0.96 * pow(1.0 - c, 5.0);
+}
+
+/* ------------------------------------------------------------ frost */
+
+float frostLight(vec3 P, float ext) {
+    vec3 n = normalize(P);
+    float kl = max(dot(n, normalize(vec3(-0.95, -0.15, 0.30))), 0.0);
+    float kb = max(dot(n, normalize(vec3(0.55, -0.60, -0.60))), 0.0);
+    vec3 Lo = normalize(vec3(-0.10, 0.15, 0.98));
+    vec3 oc = uBallC - P;
+    float tc = max(dot(oc, Lo), 0.0);
+    float dist = length(oc - Lo * tc);
+    float shade = smoothstep(uBallR * 0.95, uBallR * 1.12, dist);
+    return 0.02 + ext * 1.1 * kl * kl * kl + (0.85 * kb * kb + 0.05) * shade;
+}
+
+/* -------------------------------------------------------------- ball */
+
+vec2 sphereHit(vec3 ro, vec3 rd, vec3 c, float r) {
+    vec3 oc = ro - c;
+    float b = dot(oc, rd);
+    float h = b * b - (dot(oc, oc) - r * r);
+    if (h < 0.0) return vec2(-1.0);
+    h = sqrt(h);
+    return vec2(-b - h, -b + h);
+}
+
+vec4 pill(vec2 q, float px) {
+    float open = max(uEye.w, 0.12);
+    float hl = uEye.y * open;
+    float hw = uEye.z * mix(0.7, 1.0, open);
+    vec2 a = vec2(q.x, max(abs(q.y) - hl, 0.0) * sign(q.y));
+    a.y /= mix(0.45, 1.0, open);
+    float dd = length(a);
+    float cov = smoothstep(hw + px, hw - px, dd);
+    float hgt = sqrt(max(hw * hw - dd * dd, 0.0));
+    vec2 dir = dd > 1e-5 ? a / dd : vec2(0.0);
+    return vec4(cov, dir * dd, hgt);
+}
+
+vec3 shadeBall(vec3 P, vec3 rd, float px) {
+    vec3 N = normalize(P - uBallC);
+    vec3 nl = N * uRot;
+    vec3 albedo = uBall;
+    float eye = 0.0;
+    vec3 Ns = N;
+
+    if (uFace > 0.5 && nl.z > cos(min(uEye.x + uEye.y + uEye.z + 0.05, 3.0))) {
+        float lon = atan(nl.x, nl.z);
+        float lat = asin(clamp(nl.y, -1.0, 1.0));
+        float cl = cos(lat);
+        float pa = px / uBallR * 1.2;
+        float side = lon < 0.0 ? -1.0 : 1.0;
+        vec2 q = vec2((lon - side * uEye.x) * cl, lat);
+        vec4 e = pill(q, pa);
+        if (e.x > 0.0) {
+            vec3 tu = vec3(cos(lon), 0.0, -sin(lon));
+            vec3 tv = vec3(-sin(lat) * sin(lon), cl, -sin(lat) * cos(lon));
+            vec3 bent = normalize(nl * max(e.w, 1e-4) + (tu * e.y + tv * e.z) * 0.85);
+            Ns = normalize(uRot * bent);
+            eye = e.x;
+            albedo = mix(albedo, uEyeCol, e.x);
+        }
+    }
+
+    vec3 n = normalize(mix(N, Ns, eye));
+    vec3 Lk = normalize(vec3(0.62, 0.62, 0.48));
+    float d = clamp((dot(n, Lk) + 0.6) / 1.6, 0.0, 1.0);
+    vec3 c = albedo * (0.80 + 0.30 * d);
+    float rimLift = pow(1.0 - clamp(n.z, 0.0, 1.0), 1.6) *
+                    smoothstep(-0.5, 0.7, dot(n.xy, vec2(0.55, 0.83)));
+    c += vec3(0.30, 0.31, 0.29) * rimLift * (1.0 - eye);
+    float wash = pow(max(dot(n, normalize(vec3(0.62, 0.62, 0.35))), 0.0), 1.5);
+    c += vec3(0.45, 0.46, 0.42) * wash * (1.0 - eye);
+    c += vec3(0.30) * pow(max(dot(n, normalize(vec3(0.58, 0.50, 0.64))), 0.0), 2.2) * eye;
+    vec3 R = reflect(rd, n);
+    float F = 0.04 + 0.96 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
+    c += env(R, mix(0.06, 0.04, eye), 0.10, 1.15, 0.15) * mix(F * 1.2, F * 1.8 + 0.03, eye) * uGloss;
+    c = mix(c, c * vec3(0.86, 0.87, 1.0), eye * (1.0 - d));
+    return c;
+}
+
+/* --------------------------------------------------------- back wall */
+
+vec3 backWall(vec3 Pw, vec3 rd, float px) {
+    vec3 Nin = -Pw / uRi;
+    float side = dot(uSeamN, Pw) - uSeamD;
+    float fm = smoothstep(0.012, -0.012, side) * min(uFrost, 1.0);
+
+    float F = fres(dot(-rd, Nin));
+    vec3 clear = uBg * 0.85 + env(reflect(rd, Nin), 0.02, 0.4, 1.0, 1.0) * F * 0.55 * uGloss;
+    float g = smoothstep(0.25, 0.8, 1.0 - abs(dot(rd, Nin)));
+    clear += vec3(0.003, 0.0035, 0.005) + vec3(0.040, 0.042, 0.052) * g * g;
+
+    if (fm <= 0.0) return clear;
+    vec3 frosted = vec3(0.84, 0.88, 0.97) * 0.42 * frostLight(Pw, 0.25);
+    return mix(clear, frosted, fm);
+}
+
+/* -------------------------------------------------------------- seam */
+
+vec4 seamBand(vec2 p, float px) {
+    if (abs(uSeamN.z) < 1e-3) return vec4(0.0, 0.0, -9.0, 0.0);
+    float zp = (uSeamD - uSeamN.x * p.x - uSeamN.y * p.y) / uSeamN.z;
+    vec3 P = vec3(p, zp);
+    float rp = length(P);
+    if (rp < uLip - 0.02 || rp > 1.0) return vec4(0.0, 0.0, zp, 0.0);
+    vec2 g = (P.xy - P.z * uSeamN.xy / uSeamN.z) / max(rp, 1e-4);
+    float sw = 1.0 - uLip;
+    float s = (rp - uLip) / sw;
+    float ds = length(g) * px / sw;
+    float body = smoothstep(-ds, ds, s) * smoothstep(1.0 + ds, 1.0 - ds, s);
+    float w = max(1.3 * ds, 0.07);
+    float lines = 0.0;
+    lines += 1.00 * smoothstep(max(1.8 * ds, 0.14), 0.0, abs(s - 0.90));
+    lines += 0.70 * smoothstep(w, 0.0, abs(s - 0.50));
+    lines += 0.85 * smoothstep(w, 0.0, abs(s - 0.08));
+    float dark = 0.0;
+    dark += smoothstep(w * 1.3, 0.0, abs(s - 0.70));
+    dark += smoothstep(w * 1.1, 0.0, abs(s - 0.29));
+    return vec4(body, clamp(lines, 0.0, 1.0), zp, clamp(dark, 0.0, 1.0));
+}
+
+/* -------------------------------------------------------------- main */
+
+float tone(float x) {
+    return x < 0.8 ? x : 0.8 + 0.2 * (1.0 - exp(-(x - 0.8) / 0.2));
+}
+
+void main() {
+    float px = 1.0 / uRadius;
+    vec2 p = (gl_FragCoord.xy - uCenter) * px;
+    float r = length(p);
+    vec3 rd = vec3(0.0, 0.0, -1.0);
+
+    float x = max(r - 1.0, 0.0);
+    vec3 halo = vec3(0.92, 0.95, 1.0) * (0.11 * exp(-x / 0.006) + 0.03 * exp(-x / 0.02)) * uGlow;
+
+    vec3 col = uBg;
+    float cov = 1.0 - smoothstep(1.0 - px, 1.0 + px, r);
+    if (cov > 0.0) {
+        float rr = min(r, 0.99999);
+        vec3 P0 = vec3(p, sqrt(1.0 - rr * rr));
+        vec3 N0 = P0;
+        float Fo = fres(N0.z);
+        vec3 refl = env(reflect(rd, N0), 0.0, 1.0, 1.0, 1.0) * Fo * uGloss;
+        float frontSide = dot(uSeamN, P0) - uSeamD;
+        float fm = smoothstep(0.012, -0.012, frontSide) * min(uFrost, 1.0);
+        float thick = max(uFrost - 1.0, 0.0);
+
+        vec3 r1 = refract(rd, N0, 1.0 / IOR);
+        vec2 hi = sphereHit(P0, r1, vec3(0.0), uRi);
+        vec3 Pi = P0 + r1 * hi.x;
+        vec3 Ni = Pi / uRi;
+        vec3 r2 = refract(r1, Ni, IOR);
+        vec3 inner;
+        float ballZ = -9.0;
+        float tir = 1.0 - step(0.0, hi.x) * step(1e-4, dot(r2, r2));
+
+        if (tir < 0.5) {
+            vec2 hb = sphereHit(Pi, r2, uBallC, uBallR);
+            if (hb.x > 0.0) {
+                vec3 Pb = Pi + r2 * hb.x;
+                ballZ = Pb.z;
+                inner = shadeBall(Pb, r2, px);
+            } else {
+                vec2 hw = sphereHit(Pi, r2, vec3(0.0), uRi);
+                inner = backWall(Pi + r2 * hw.y, r2, px);
+            }
+            inner *= vec3(0.96, 0.975, 0.985);
+
+            if (fm > 0.0) {
+                vec3 oc = uBallC - Pi;
+                float tc = max(dot(oc, r2), 0.0);
+                float dist = length(oc - r2 * tc);
+                float bc = smoothstep(uBallR + 0.24, uBallR - 0.22, dist);
+                vec3 behind = mix(inner * 0.35, uBall * 0.60, bc);
+                float milk = pow(smoothstep(0.80 + 0.2 * thick, 0.22, N0.z), 1.8 - 1.0 * thick);
+                float sharp = smoothstep(0.75, 0.95, N0.z) * (1.0 - thick);
+                behind = mix(behind, inner, sharp * 0.3);
+                float scatter = (0.55 + frostLight(P0, 0.85)) * (0.02 + 0.98 * milk);
+                vec3 frosted = behind * (1.0 - milk * 0.8) + vec3(0.88, 0.90, 0.97) * scatter;
+                inner = mix(inner, frosted, fm);
+            }
+        } else {
+            vec3 rt = reflect(r1, normalize(Pi));
+            if (hi.x <= 0.0) rt = r1;
+            vec2 ho = sphereHit(P0 + r1 * max(hi.x, 0.0), rt, vec3(0.0), 1.0);
+            vec3 P2 = P0 + r1 * max(hi.x, 0.0) + rt * ho.y;
+            vec3 r3 = refract(rt, -normalize(P2), IOR);
+            if (dot(r3, r3) < 1e-4) r3 = rt;
+            float b = (r - uRi) / (1.0 - uRi);
+            vec3 clearRim = uBg * 0.6 + env(r3, 0.03, 0.05, 1.0, 1.0) * 0.20 + vec3(0.040, 0.042, 0.052) * (0.8 + 0.6 * b);
+            clearRim += vec3(0.9, 0.93, 1.0) * 0.6 * exp(-pow(b / 0.12, 2.0)) * smoothstep(-0.1, 0.8, p.y);
+            inner = clearRim;
+            if (fm > 0.0) {
+                vec3 frostRim = vec3(0.88, 0.90, 0.97) * (0.55 + frostLight(P0, 0.85)) * 1.15;
+                inner = mix(clearRim, frostRim, fm);
+            }
+        }
+
+        col = inner * (1.0 - Fo) + refl;
+
+        vec4 sb = seamBand(p, px);
+        if (sb.x > 0.0 && sb.z > ballZ) {
+            float hidden = sb.z < 0.0 ? fm * 0.85 : 0.0;
+            float a = sb.x * (1.0 - hidden);
+            vec3 edge = vec3(0.95, 0.97, 1.0) * 1.6;
+            vec3 c2 = col * 0.62 + vec3(0.12, 0.125, 0.15) * (0.6 + 0.6 * min(uFrost, 1.0));
+            c2 = mix(c2, c2 * 0.35, sb.w * 0.8);
+            c2 = mix(c2, edge, sb.y);
+            col = mix(col, c2, a);
+        }
+    }
+
+    col = mix(uBg + halo, col, cov);
+
+    col = vec3(tone(col.r), tone(col.g), tone(col.b));
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    vec2 gp = floor(gl_FragCoord.xy / max(uDpr, 1.0));
+    col += (hash13(vec3(gp, uTime)) - 0.5) * (4.0 / 255.0) * uGrain;
+    gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+/* ------------------------------------------------------------- helpers */
+
+var parseCtx;
+
+function toRGB(css) {
+  if (!css) return [0, 0, 0];
+  var s = css.trim();
+  var hex = /^#([0-9a-f]{3,8})$/i.exec(s);
+  if (hex) {
+    var h = hex[1];
+    if (h.length === 3 || h.length === 4) h = h.split("").map(function (c) { return c + c; }).join("");
+    var n = parseInt(h.slice(0, 6), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  var fn = /^rgba?\(([^)]+)\)$/i.exec(s);
+  if (fn) {
+    var v = fn[1].split(/[\s,/]+/).filter(Boolean).slice(0, 3).map(function (x) {
+      return x.indexOf("%") >= 0 ? parseFloat(x) * 2.55 : parseFloat(x);
+    });
+    return [(v[0] || 0) / 255, (v[1] || 0) / 255, (v[2] || 0) / 255];
+  }
+  if (parseCtx === undefined) parseCtx = document.createElement("canvas").getContext("2d");
+  if (parseCtx) {
+    parseCtx.fillStyle = "#000000";
+    parseCtx.fillStyle = s;
+    var out = parseCtx.fillStyle;
+    if (typeof out === "string" && out.charAt(0) === "#" && out !== s) return toRGB(out);
+  }
+  return [0, 0, 0];
+}
+
+function lin(css) {
+  var c = toRGB(css);
+  return [Math.pow(c[0], 2.2), Math.pow(c[1], 2.2), Math.pow(c[2], 2.2)];
+}
+
+function compile(gl, type, src) {
+  var sh = gl.createShader(type);
+  if (!sh) return null;
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(sh));
+    gl.deleteShader(sh);
+    return null;
+  }
+  return sh;
+}
+
+function rotX(v, a) { var c = Math.cos(a), s = Math.sin(a); return [v[0], c * v[1] - s * v[2], s * v[1] + c * v[2]]; }
+function rotY(v, a) { var c = Math.cos(a), s = Math.sin(a); return [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]]; }
+
+var DEG = Math.PI / 180;
+var FIT = 0.709;          // capsule diameter at scale 100, share of the shorter side
+var DPR_CAP = 2;
+var CAPSULE_PX = 1600;    // most device px across the capsule
+
+/* ---------------------------------------------------------------- main */
+
+(function () {
+  var host = document.getElementById("host");
+  var canvas = document.getElementById("c");
+  var fallbackEl = document.getElementById("fallback");
+  var p = PROPS, a = ADV;
+  host.style.background = p.background;
+
+  var raf = 0, gl = null, program = null, buffer = null, uni = {};
+  var onScreen = true, pageVisible = true, reduceMotion = false;
+  var cssW = Math.max(1, host.clientWidth), cssH = Math.max(1, host.clientHeight);
+  var dpr = 1, quality = 1;
+
+  var pointer = { x: 0, y: 0, u: 0.5, v: 0.5, active: false, down: false, moved: false, lastMove: -1e9 };
+  var rectDirty = true;
+
+  var yaw = a.restX * DEG, pitch = a.restY * DEG, leanX = 0, leanY = 0;
+  var open = 1, squint = 0, nextBlink = 1.6, blinkT = -1, doubleBlink = false;
+  var clock = 0, lastNow = 0;
+  var lastDraw = -1e9, forceDraw = true, frameMs = 16.7, postDrawMs = 16.7;
+  var slowFor = 0, fastFor = 0, justDrew = false;
+
+  var rot = new Float32Array(9);
+  var colorCache = {};
+  function linC(css) { return colorCache[css] || (colorCache[css] = lin(css)); }
+
+  function showFallback() {
+    canvas.style.display = "none";
+    fallbackEl.style.cssText =
+      "display:block;width:" + (FIT * p.scale) + "%;aspect-ratio:1;max-height:" + (FIT * p.scale) + "%;margin:auto;" +
+      "border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,0.85),0 0 12px rgba(255,255,255,0.25);" +
+      "background:radial-gradient(circle at 50% 50%," + p.spriteColor + " 0 58%,transparent 59.5%)," +
+      "linear-gradient(35deg,#e8ecf6 0 38%,rgba(255,255,255,0.06) 52%)";
+  }
+
+  function init() {
+    var ctx = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+    if (!ctx) return false;
+    gl = ctx;
+    var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    var prelude = "precision " + (hp && hp.precision > 0 ? "highp" : "mediump") + " float;\n";
+    var vs = compile(gl, gl.VERTEX_SHADER, VERT);
+    var fs = compile(gl, gl.FRAGMENT_SHADER, prelude + FRAG);
+    if (!vs || !fs) return false;
+    var prog = gl.createProgram();
+    if (!prog) return false;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.bindAttribLocation(prog, 0, "aPos");
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    program = prog;
+    gl.useProgram(prog);
+
+    buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    uni = {};
+    ["uCenter","uRadius","uSeamN","uSeamD","uRi","uLip","uBallC","uBallR","uRot","uEye","uFace","uBall",
+     "uEyeCol","uBg","uFrost","uGloss","uGlow","uGrain","uLight","uDpr","uTime"].forEach(function (n) {
+      uni[n] = gl.getUniformLocation(prog, n);
+    });
+    forceDraw = true;
+    return true;
+  }
+
+  function applySize() {
+    if (!gl) return false;
+    var device = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    var diam = FIT * (Math.max(1, p.scale) / 100) * Math.min(cssW, cssH);
+    var budget = diam > 0 ? CAPSULE_PX / diam : device;
+    dpr = Math.max(0.5, Math.min(device, budget) * quality);
+    var w = Math.max(1, Math.round(cssW * dpr));
+    var h = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width === w && canvas.height === h) return false;
+    canvas.width = w;
+    canvas.height = h;
+    gl.viewport(0, 0, w, h);
+    return true;
+  }
+
+  function step(dt, now) {
+    var still = reduceMotion;
+    clock += dt;
+
+    var radius = FIT * (Math.max(1, p.scale) / 100) * Math.min(cssW, cssH) * 0.5;
+    var fl = still ? 0 : p.float / 10;
+    var cx = cssW * 0.5 + Math.sin(clock * 0.53) * fl * 0.035 * radius;
+    var cy = cssH * 0.5 + Math.sin(clock * 0.8) * fl * 0.07 * radius;
+
+    if (pointer.active && (pointer.moved || rectDirty)) {
+      var r = host.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        pointer.u = (pointer.x - r.left) / r.width;
+        pointer.v = (pointer.y - r.top) / r.height;
+      }
+      pointer.moved = false;
+      rectDirty = false;
+    }
+
+    var tx = a.restX * DEG, ty = a.restY * DEG, lx = 0, ly = 0;
+    var following = p.follow !== "off" && pointer.active;
+    if (following) {
+      var dx = (pointer.u * cssW - cx) / radius;
+      var dy = -(pointer.v * cssH - cy) / radius;
+      if (p.reach > 0) {
+        var D = 16 / p.reach;
+        var lim = a.maxTurn * DEG;
+        tx = Math.max(-lim, Math.min(lim, Math.atan2(dx, D)));
+        ty = Math.max(-lim, Math.min(lim, Math.atan2(dy, Math.hypot(dx, D))));
+      }
+      var kk = (p.lean / 10) * 22 * DEG;
+      lx = Math.max(-1, Math.min(1, dx / 2.5)) * kk;
+      ly = Math.max(-1, Math.min(1, dy / 2.5)) * kk;
+    } else if (!still) {
+      tx += Math.sin(clock * 0.37) * 6 * DEG * fl + Math.sin(clock * 0.91) * 2 * DEG * fl;
+      ty += Math.sin(clock * 0.29 + 1.3) * 4 * DEG * fl;
+    }
+    if (!still) {
+      lx += Math.sin(clock * 0.53) * 3 * DEG * fl;
+      ly += Math.sin(clock * 0.41 + 0.7) * 2 * DEG * fl;
+    }
+    var y0 = yaw, p0 = pitch, lx0 = leanX, ly0 = leanY;
+    var k = 1 - Math.exp(-dt / Math.max(0.005, a.followMs / 1000));
+    yaw += (tx - yaw) * k;
+    pitch += (ty - pitch) * k;
+    var kl = 1 - Math.exp(-dt / 0.35);
+    leanX += (lx - leanX) * kl;
+    leanY += (ly - leanY) * kl;
+
+    var bd = Math.max(0.04, a.blinkMs / 1000);
+    if (!still && p.blink > 0) {
+      nextBlink -= dt;
+      if (nextBlink <= 0 && blinkT < 0) {
+        blinkT = 0;
+        var gap = (11 - p.blink) * (0.5 + Math.random());
+        if (doubleBlink) doubleBlink = false;
+        else doubleBlink = Math.random() < 0.25;
+        nextBlink = doubleBlink ? bd + 0.12 : gap;
+      }
+    }
+    var o = 1;
+    if (blinkT >= 0) {
+      blinkT += dt;
+      var u = blinkT / bd;
+      o = u < 0.4 ? 1 - u / 0.4 : Math.min(1, (u - 0.4) / 0.6);
+      if (u >= 1) blinkT = -1;
+    }
+    var sq = pointer.down ? 1 : 0;
+    squint += (sq - squint) * (1 - Math.exp(-dt / 0.06));
+    open = Math.min(o, 1 - squint * 0.8);
+
+    var turn = Math.abs(yaw - y0) + Math.abs(pitch - p0) + Math.abs(leanX - lx0) + Math.abs(leanY - ly0);
+    var speed = (turn / Math.max(dt, 1e-3)) * radius;
+    if (speed > 12 || blinkT >= 0 || Math.abs(sq - squint) > 1e-3 || now - pointer.lastMove < 300) return "active";
+    var rest = (Math.abs(tx - yaw) + Math.abs(ty - pitch) + Math.abs(lx - leanX) + Math.abs(ly - leanY)) * radius;
+    return fl > 0 || rest > 0.25 ? "idle" : "still";
+  }
+
+  function draw() {
+    if (!gl || !program) return;
+    var still = reduceMotion;
+    var W = canvas.width, H = canvas.height;
+    var radius = FIT * (Math.max(1, p.scale) / 100) * Math.min(W, H) * 0.5;
+    var fl = still ? 0 : p.float / 10;
+    var cx = W * 0.5 + Math.sin(clock * 0.53) * fl * 0.035 * radius;
+    var cy = H * 0.5 + Math.sin(clock * 0.8) * fl * 0.07 * radius;
+
+    var cp = Math.cos(pitch);
+    var fx = Math.sin(yaw) * cp, fy = Math.sin(pitch), fz = Math.cos(yaw) * cp;
+    var rl = Math.hypot(fz, fx) || 1;
+    var rx = fz / rl, rz = -fx / rl;
+    var ux = fy * rz, uy = fz * rx - fx * rz, uz = -fy * rx;
+    var cr = Math.cos(a.roll * DEG), sr = Math.sin(a.roll * DEG);
+    rot[0] = rx * cr + ux * sr;
+    rot[1] = uy * sr;
+    rot[2] = rz * cr + uz * sr;
+    rot[3] = ux * cr - rx * sr;
+    rot[4] = uy * cr;
+    rot[5] = uz * cr - rz * sr;
+    rot[6] = fx; rot[7] = fy; rot[8] = fz;
+
+    var sa = a.seamAngle * DEG, st = a.seamTilt * DEG;
+    var n = [Math.cos(sa) * Math.sin(st), Math.sin(sa) * Math.sin(st), Math.cos(st)];
+    n = rotY(n, leanX);
+    n = rotX(n, -leanY);
+
+    var ri = 1 - Math.max(0.01, Math.min(0.3, a.shell / 100));
+    var lip = Math.max(0.3, ri - Math.max(0, a.lip / 100));
+    var br = Math.max(0.1, Math.min(ri - 0.02, a.spriteSize / 100));
+    var by = still ? 0 : Math.sin(clock * 0.8 - 0.9) * fl * 0.045;
+
+    gl.uniform2f(uni.uCenter, cx, H - cy);
+    gl.uniform1f(uni.uRadius, radius);
+    gl.uniform3f(uni.uSeamN, n[0], n[1], n[2]);
+    gl.uniform1f(uni.uSeamD, a.seamOffset / 100);
+    gl.uniform1f(uni.uRi, ri);
+    gl.uniform1f(uni.uLip, lip);
+    gl.uniform3f(uni.uBallC, 0, by, 0);
+    gl.uniform1f(uni.uBallR, br);
+    gl.uniformMatrix3fv(uni.uRot, false, rot);
+    gl.uniform4f(uni.uEye, (a.eyeGap / 2) * DEG, Math.max(0, (a.eyeLength - a.eyeWidth) / 2) * DEG, (a.eyeWidth / 2) * DEG, open);
+    gl.uniform1f(uni.uFace, p.face === "eyes" ? 1 : 0);
+    var bc = linC(p.spriteColor), ec = linC(a.eyeColor), bg = linC(p.background);
+    gl.uniform3f(uni.uBall, bc[0], bc[1], bc[2]);
+    gl.uniform3f(uni.uEyeCol, ec[0], ec[1], ec[2]);
+    gl.uniform3f(uni.uBg, bg[0], bg[1], bg[2]);
+    gl.uniform1f(uni.uFrost, Math.max(0, Math.min(2, p.frost / 5)));
+    gl.uniform1f(uni.uGloss, a.gloss / 100);
+    gl.uniform1f(uni.uGlow, a.glow / 100);
+    gl.uniform1f(uni.uGrain, a.grain / 100);
+    gl.uniform2f(uni.uLight, Math.cos(a.lightAngle * DEG), Math.sin(a.lightAngle * DEG));
+    gl.uniform1f(uni.uDpr, Math.max(dpr, 1));
+    gl.uniform1f(uni.uTime, still ? 0 : clock % 100);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // Drop resolution while frames run long, win it back once they run fast again.
+  function adapt(ms) {
+    postDrawMs += (ms - postDrawMs) * 0.1;
+    if (postDrawMs > 26) { slowFor += ms; fastFor = 0; }
+    else if (postDrawMs < 19) { fastFor += ms; slowFor = 0; }
+    if (slowFor > 600 && quality > 0.6) {
+      quality = Math.max(0.6, quality * 0.85); slowFor = 0; postDrawMs = 16.7;
+    } else if (fastFor > 4000 && quality < 1) {
+      quality = Math.min(1, quality / 0.85); fastFor = 0;
+    }
+  }
+
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (!onScreen || !pageVisible) { lastNow = 0; return; }
+    var ms = lastNow ? now - lastNow : 0;
+    lastNow = now;
+    if (ms > 0) {
+      frameMs += (Math.min(ms, 100) - frameMs) * 0.1;
+      if (justDrew) adapt(ms);
+    }
+    justDrew = false;
+    var mode = step(Math.min(ms / 1000, 0.1), now);
+
+    var resized = applySize();
+    var changed = forceDraw || resized;
+    var interval = changed ? 1000 / 60 : mode === "active" ? 1000 / 60 : mode === "idle" ? 1000 / 30 : Infinity;
+    if (now - lastDraw < interval - frameMs * 0.5) return;
+    lastDraw = now;
+    forceDraw = false;
+    draw();
+    justDrew = true;
+  }
+
+  if (!init()) { showFallback(); return; }
+
+  /* pointer */
+  function record(e) {
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    pointer.moved = true; pointer.active = true;
+    pointer.lastMove = performance.now();
+  }
+  var passive = { passive: true };
+  host.addEventListener("pointermove", function (e) { if (p.follow === "frame") record(e); }, passive);
+  host.addEventListener("pointerleave", function () {
+    if (p.follow === "frame") { pointer.active = false; pointer.lastMove = performance.now(); }
+    pointer.down = false;
+  }, passive);
+  host.addEventListener("pointerdown", function (e) { record(e); pointer.down = true; }, passive);
+  window.addEventListener("pointermove", function (e) { if (p.follow === "page") record(e); }, passive);
+  window.addEventListener("pointerout", function (e) {
+    if (!e.relatedTarget && p.follow === "page") { pointer.active = false; pointer.lastMove = performance.now(); }
+  }, passive);
+  function onUp(e) {
+    pointer.down = false;
+    pointer.lastMove = performance.now();
+    if (e.pointerType === "touch") pointer.active = false;
+  }
+  window.addEventListener("pointerup", onUp, passive);
+  window.addEventListener("pointercancel", onUp, passive);
+  window.addEventListener("scroll", function () { rectDirty = true; }, { passive: true, capture: true });
+
+  /* lifecycle */
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(function (entries) {
+      var r = entries[entries.length - 1].contentRect;
+      cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+      rectDirty = true; forceDraw = true;
+    }).observe(host);
+  }
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver(function (en) {
+      onScreen = en.some(function (e) { return e.isIntersecting; });
+      forceDraw = true;
+    }, { rootMargin: "128px" }).observe(host);
+  }
+  document.addEventListener("visibilitychange", function () {
+    pageVisible = document.visibilityState !== "hidden";
+    forceDraw = true;
+  });
+  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  reduceMotion = mq.matches;
+  mq.addEventListener("change", function (e) { reduceMotion = e.matches; forceDraw = true; });
+
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); cancelAnimationFrame(raf); });
+  canvas.addEventListener("webglcontextrestored", function () {
+    lastNow = 0;
+    if (init()) raf = requestAnimationFrame(loop); else showFallback();
+  });
+
+  raf = requestAnimationFrame(loop);
+})();
+
+</script>
+
+<!-- ============ App ============ -->
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+
+/* ---------- storage ---------- */
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem('aegis.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('aegis.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+var profile  = store.get('profile',  { name: '', cc: '+91', phone: '' });
+var contacts = store.get('contacts', []);
+var settings = store.get('settings', { sens: 7, countdown: 10, siren: true, webhook: '' });
+var history  = store.get('history',  []);
+
+/* ---------- helpers ---------- */
+var toastT;
+function toast(msg) {
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+function normPhone(raw, cc) {
+  var s = String(raw || '').replace(/[^\d+]/g, '');
+  if (!s) return '';
+  if (s.indexOf('00') === 0) s = '+' + s.slice(2);
+  if (s[0] !== '+') { s = s.replace(/^0+/, ''); s = (cc || '+91') + s; }
+  return /^\+\d{8,15}$/.test(s) ? s : '';
+}
+function digits(p) { return p.replace(/\D/g, ''); }
+function favs() { return contacts.filter(function (c) { return c.fav; }); }
+function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function fmtTime(ts) { return new Date(ts).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); }
+function setChip(id, cls, text) { var el = $(id); el.className = 'chip ' + (cls || ''); el.textContent = text; }
+
+/* ---------- Velour keys: puff toward the cursor, dent on press ---------- */
+document.addEventListener('pointermove', function (e) {
+  var el = e.target.closest && e.target.closest('.vk');
+  if (!el) return;
+  var r = el.getBoundingClientRect();
+  var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+  el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+  el.style.setProperty('--tx', ((x - .5) * 7).toFixed(2) + 'px');
+  el.style.setProperty('--ty', ((y - .5) * 4).toFixed(2) + 'px');
+  el.classList.add('puff');
+}, { passive: true });
+document.addEventListener('pointerout', function (e) {
+  var el = e.target.closest && e.target.closest('.vk');
+  if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+  el.classList.remove('puff');
+  el.style.setProperty('--tx', '0px'); el.style.setProperty('--ty', '0px');
+  el.style.setProperty('--mx', '70%'); el.style.setProperty('--my', '12%');
+}, { passive: true });
+
+/* ---------- profile ---------- */
+$('#pName').value = profile.name; $('#pCc').value = profile.cc; $('#pPhone').value = profile.phone;
+$('#saveProfile').addEventListener('click', function () {
+  var cc = $('#pCc').value.trim() || '+91';
+  var n = normPhone($('#pPhone').value, cc);
+  if (!$('#pName').value.trim()) return toast('Please enter your name.');
+  if (!n) return toast('That number does not look valid.');
+  profile = { name: $('#pName').value.trim(), cc: cc, phone: n };
+  store.set('profile', profile); $('#pPhone').value = n;
+  var ok = $('#profileOk'); ok.hidden = false; ok.className = 'chip ok'; setTimeout(function () { ok.hidden = true; }, 2500);
+  toast('Your number is connected.'); renderChips();
+});
+
+/* ---------- contacts ---------- */
+function renderContacts() {
+  var ul = $('#clist'); ul.textContent = '';
+  if (!contacts.length) { var e = document.createElement('li'); e.className = 'empty'; e.textContent = 'No contacts yet. Add at least one favourite.'; ul.appendChild(e); }
+  contacts.slice().sort(function (a, b) { return (b.fav ? 1 : 0) - (a.fav ? 1 : 0); }).forEach(function (c) {
+    var li = document.createElement('li');
+    var av = document.createElement('div'); av.className = 'av'; av.textContent = (c.name[0] || '?').toUpperCase();
+    var g = document.createElement('div'); g.className = 'grow';
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name;
+    var ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = c.phone + (c.fav ? '  ·  gets alerts' : '  ·  muted');
+    g.appendChild(nm); g.appendChild(ph);
+    var star = document.createElement('button'); star.className = 'ib' + (c.fav ? ' on' : ''); star.textContent = c.fav ? '★' : '☆'; star.title = 'Favourite: receives alerts';
+    star.addEventListener('click', function () { c.fav = !c.fav; store.set('contacts', contacts); renderContacts(); renderChips(); });
+    var del = document.createElement('button'); del.className = 'ib'; del.textContent = '✕'; del.title = 'Remove';
+    del.addEventListener('click', function () { contacts = contacts.filter(function (x) { return x !== c; }); store.set('contacts', contacts); renderContacts(); renderChips(); });
+    li.appendChild(av); li.appendChild(g); li.appendChild(star); li.appendChild(del); ul.appendChild(li);
+  });
+}
+$('#addContact').addEventListener('click', function () {
+  var name = $('#cName').value.trim(), num = normPhone($('#cPhone').value, profile.cc);
+  if (!name) return toast('Add a name for this contact.');
+  if (!num) return toast('That number does not look valid.');
+  if (contacts.some(function (c) { return c.phone === num; })) return toast('That number is already added.');
+  contacts.push({ name: name, phone: num, fav: true });
+  store.set('contacts', contacts); $('#cName').value = ''; $('#cPhone').value = '';
+  renderContacts(); renderChips(); toast(name + ' added as a favourite.');
+});
+$('#cPhone').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#addContact').click(); });
+
+/* ---------- settings ---------- */
+function threshold() { return 48 - 3 * settings.sens; }           // m/s² of motion without gravity
+function renderSettings() {
+  $('#sens').value = settings.sens; $('#cd').value = String(settings.countdown); $('#siren').checked = !!settings.siren; $('#hook').value = settings.webhook || '';
+  var labels = ['', 'Very low', 'Low', 'Low', 'Medium', 'Medium', 'Medium+', 'High', 'High', 'Very high', 'Max'];
+  $('#sensVal').textContent = labels[settings.sens] + ' (≈' + (threshold() / 9.81).toFixed(1) + ' g)';
+}
+$('#sens').addEventListener('input', function () { settings.sens = +this.value; store.set('settings', settings); renderSettings(); });
+$('#cd').addEventListener('change', function () { settings.countdown = +this.value; store.set('settings', settings); });
+$('#siren').addEventListener('change', function () { settings.siren = this.checked; store.set('settings', settings); });
+$('#hook').addEventListener('change', function () { settings.webhook = this.value.trim(); store.set('settings', settings); });
+
+/* ---------- state ---------- */
+var S = { on: false, watch: null, last: null, motionSeen: false, g: null, mag: 0, wake: null, cool: 0, raf: 0, ac: null };
+
+function renderChips() {
+  var n = favs().length;
+  setChip('#chipFavs', n ? 'ok' : 'bad', n ? n + ' favourite' + (n > 1 ? 's' : '') + ' ready' : 'Add a favourite');
+  if (!S.on) {
+    setChip('#chipMotion', '', 'Motion sensor');
+    setChip('#chipLoc', '', 'Location');
+    setChip('#chipWake', '', 'Screen awake');
+  }
+}
+
+/* ---------- location ---------- */
+function pick(p) { return { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 0, ts: p.timestamp || Date.now() }; }
+function renderLoc() {
+  var b = $('#locBox'), f = S.last;
+  if (!f) { b.textContent = S.on ? 'Waiting for a GPS fix…' : 'Not tracking yet.'; return; }
+  b.textContent = '';
+  var t = document.createElement('div'); t.textContent = f.lat.toFixed(5) + ', ' + f.lng.toFixed(5) + '  ±' + Math.round(f.acc) + ' m';
+  var u = document.createElement('div'); u.style.cssText = 'color:var(--mut);font-size:13px;margin-top:4px';
+  u.textContent = 'Updated ' + new Date(f.ts).toLocaleTimeString() + ' · ';
+  var a = document.createElement('a'); a.href = 'https://maps.google.com/?q=' + f.lat + ',' + f.lng; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open in Maps';
+  u.appendChild(a); b.appendChild(t); b.appendChild(u);
+}
+function startWatch() {
+  if (!navigator.geolocation) { setChip('#chipLoc', 'bad', 'No GPS in this browser'); return; }
+  setChip('#chipLoc', 'warn', 'Finding location…');
+  S.watch = navigator.geolocation.watchPosition(function (p) {
+    S.last = pick(p); setChip('#chipLoc', 'ok', 'Location live (±' + Math.round(S.last.acc) + ' m)'); renderLoc();
+  }, function (err) {
+    setChip('#chipLoc', 'bad', err.code === 1 ? 'Location blocked' : 'Location unavailable');
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+}
+function freshFix() {
+  return new Promise(function (res) {
+    if (!navigator.geolocation) return res(S.last);
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; res(S.last); } }, 5000);
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (done) return; done = true; clearTimeout(t); S.last = pick(p); renderLoc(); res(S.last);
+    }, function () { if (done) return; done = true; clearTimeout(t); res(S.last); },
+    { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 });
+  });
+}
+
+/* ---------- screen awake ---------- */
+function getWake() {
+  if (!('wakeLock' in navigator)) return setChip('#chipWake', 'warn', 'Keep screen on manually');
+  navigator.wakeLock.request('screen').then(function (l) {
+    S.wake = l; setChip('#chipWake', 'ok', 'Screen stays awake');
+    l.addEventListener('release', function () { S.wake = null; });
+  }).catch(function () { setChip('#chipWake', 'warn', 'Keep screen on manually'); });
+}
+document.addEventListener('visibilitychange', function () { if (S.on && document.visibilityState === 'visible' && !S.wake) getWake(); });
+
+/* ---------- motion / hard-jerk detection ---------- */
+function onMotion(e) {
+  var lx, ly, lz, a = e.accelerationIncludingGravity, l = e.acceleration;
+  if (l && l.x != null) { lx = l.x; ly = l.y; lz = l.z; }
+  else if (a && a.x != null) {                         // high-pass the gravity out
+    if (!S.g) S.g = { x: a.x, y: a.y, z: a.z };
+    S.g.x = .9 * S.g.x + .1 * a.x; S.g.y = .9 * S.g.y + .1 * a.y; S.g.z = .9 * S.g.z + .1 * a.z;
+    lx = a.x - S.g.x; ly = a.y - S.g.y; lz = a.z - S.g.z;
+  } else return;
+  var mag = Math.sqrt(lx * lx + ly * ly + lz * lz);
+  if (!S.motionSeen) { S.motionSeen = true; setChip('#chipMotion', 'ok', 'Motion sensor active'); }
+  S.mag = mag;
+  if (!S.raf) S.raf = requestAnimationFrame(function () { S.raf = 0; $('#meter').style.width = Math.min(100, S.mag / threshold() * 100) + '%'; });
+  if (mag > threshold() && Date.now() > S.cool && !alertOpen) {
+    S.cool = Date.now() + 15000;
+    startAlert('Hard jerk detected (' + (mag / 9.81).toFixed(1) + ' g)', { test: false });
+  }
+}
+
+function ensureAudio() {
+  try { if (!S.ac) S.ac = new (window.AudioContext || window.webkitAudioContext)(); if (S.ac.state === 'suspended') S.ac.resume(); } catch (e) {}
+}
+
+async function enableSafety() {
+  if (!profile.phone) { toast('Step 1: connect your number first.'); $('#setup').scrollIntoView(); return; }
+  if (!favs().length) { toast('Step 2: add at least one favourite contact.'); $('#setup').scrollIntoView(); return; }
+  ensureAudio();
+  S.on = true; S.motionSeen = false; S.g = null;
+  var motionOK = typeof DeviceMotionEvent !== 'undefined' || 'ondevicemotion' in window;
+  if (motionOK && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    try { motionOK = (await DeviceMotionEvent.requestPermission()) === 'granted'; } catch (e) { motionOK = false; }
+  }
+  if (motionOK) {
+    window.addEventListener('devicemotion', onMotion);
+    setChip('#chipMotion', 'warn', 'Waiting for sensor…');
+    setTimeout(function () { if (S.on && !S.motionSeen) setChip('#chipMotion', 'bad', 'No sensor data (use Simulate / SOS)'); }, 3500);
+  } else setChip('#chipMotion', 'bad', 'Motion access denied');
+  startWatch(); getWake(); renderMode(); renderLoc();
+  toast('Safety Mode is on. Stay on this page.');
+}
+function disableSafety() {
+  S.on = false;
+  window.removeEventListener('devicemotion', onMotion);
+  if (S.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(S.watch);
+  S.watch = null;
+  if (S.wake) { try { S.wake.release(); } catch (e) {} S.wake = null; }
+  $('#meter').style.width = '0';
+  renderMode(); renderChips(); renderLoc(); toast('Safety Mode is off.');
+}
+function renderMode() {
+  var b = $('#modeBtn');
+  b.textContent = S.on ? 'Safety mode: on' : 'Safety mode: off';
+  b.classList.toggle('ok', S.on);
+  $('#modeStatus').innerHTML = 'Currently <b>' + (S.on ? 'protecting you' : 'off') + '</b>';
+}
+$('#modeBtn').addEventListener('click', function () { S.on ? disableSafety() : enableSafety(); });
+
+/* ---------- alert flow ---------- */
+var alertOpen = false, cdTimer = 0, sirenOsc = null, sirenT = 0, currentCtx = null;
+
+function sirenStart() {
+  if (!settings.siren || !S.ac) return;
+  try {
+    var o = S.ac.createOscillator(), g = S.ac.createGain();
+    o.type = 'sawtooth'; g.gain.value = .12; o.connect(g); g.connect(S.ac.destination); o.start(); sirenOsc = o;
+    var hi = false; sirenT = setInterval(function () { hi = !hi; o.frequency.setValueAtTime(hi ? 1100 : 700, S.ac.currentTime); }, 380);
+    o.frequency.value = 700;
+  } catch (e) {}
+}
+function sirenStop() { clearInterval(sirenT); if (sirenOsc) { try { sirenOsc.stop(); } catch (e) {} sirenOsc = null; } }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+function startAlert(reason, opts) {
+  if (alertOpen) return;
+  if (!profile.phone || !favs().length) { toast('Connect your number and add a favourite first.'); return; }
+  alertOpen = true; opts = opts || {};
+  currentCtx = { reason: reason, test: !!opts.test };
+  $('#alert').hidden = false; $('#alert').classList.add('pulse');
+  $('#alPhase1').hidden = false; $('#alPhase2').hidden = true;
+  $('#alReason').textContent = (opts.test ? 'Test · ' : '') + reason;
+  var left = opts.immediate ? 0 : settings.countdown;
+  ensureAudio();
+  if (left <= 0) { dispatchAlert(); return; }
+  function tick() {
+    $('#alCount').textContent = left; $('#alSecs').textContent = left;
+    buzz([350, 150, 350]);
+    if (left <= 0) { clearInterval(cdTimer); sirenStop(); dispatchAlert(); return; }
+    left--;
+  }
+  sirenStart(); tick(); cdTimer = setInterval(tick, 1000);
+}
+function cancelAlert() {
+  clearInterval(cdTimer); sirenStop(); buzz(0);
+  $('#alert').hidden = true; $('#alert').classList.remove('pulse'); alertOpen = false;
+  logEvent(currentCtx, 'cancelled', null); toast('Cancelled. Glad you are safe.');
+}
+function buildMessage(ctx, fix) {
+  var m = (ctx.test ? '[TEST] ' : '') + '🚨 SAFETY ALERT from ' + (profile.name || 'a friend') + ' (' + profile.phone + '): ' + ctx.reason + '.';
+  if (fix) m += '\n📍 Location: https://maps.google.com/?q=' + fix.lat.toFixed(6) + ',' + fix.lng.toFixed(6) + ' (±' + Math.round(fix.acc) + ' m, ' + new Date(fix.ts).toLocaleTimeString() + ')';
+  else m += '\n📍 Location unavailable. Please call her now.';
+  m += '\nPlease call or check on her immediately. If unreachable, contact police (112).';
+  return m;
+}
+function smsUrl(nums, msg) { return 'sms:' + nums.join(',') + (isIOS() ? '&' : '?') + 'body=' + encodeURIComponent(msg); }
+
+async function dispatchAlert() {
+  buzz(0);
+  $('#alPhase1').hidden = true; $('#alPhase2').hidden = false;
+  $('#alState').textContent = 'Getting your location…'; $('#alTitle').textContent = 'Preparing alert';
+  $('#alMsg').textContent = ''; $('#alBtns').textContent = ''; $('#alMeta').textContent = '';
+  var fix = await freshFix();
+  var ctx = currentCtx, msg = buildMessage(ctx, fix), rec = favs();
+  ctx.msg = msg; ctx.rec = rec;
+  $('#alState').textContent = ctx.test ? 'Test alert ready' : 'Alert ready';
+  $('#alTitle').textContent = 'Send to ' + rec.length + ' favourite' + (rec.length > 1 ? 's' : '');
+  $('#alMsg').textContent = msg;
+  var box = $('#alBtns');
+  rec.forEach(function (c) {
+    var d = document.createElement('div'); d.className = 'al-rec';
+    var n = document.createElement('span'); n.textContent = c.name;
+    var r = document.createElement('div'); r.className = 'row';
+    [['SMS', smsUrl([c.phone], msg), ''], ['WhatsApp', 'https://wa.me/' + digits(c.phone) + '?text=' + encodeURIComponent(msg), '_blank'], ['Call', 'tel:' + c.phone, '']].forEach(function (x) {
+      var a = document.createElement('a'); a.className = 'vk sm' + (x[0] === 'Call' ? ' ok' : ''); a.textContent = x[0]; a.href = x[1];
+      if (x[2]) { a.target = x[2]; a.rel = 'noopener'; } r.appendChild(a);
+    });
+    d.appendChild(n); d.appendChild(r); box.appendChild(d);
+  });
+  var meta = $('#alMeta');
+  if (settings.webhook) {
+    meta.textContent = 'Webhook: sending…';
+    try {
+      var res = await fetch(settings.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ type: 'safety_alert', test: ctx.test, reason: ctx.reason, message: msg, from: profile, location: fix,
+          recipients: rec.map(function (c) { return { name: c.name, phone: c.phone }; }) }) });
+      meta.textContent = 'Webhook: ' + (res.ok ? 'delivered ✓' : 'server replied ' + res.status);
+    } catch (e) { meta.textContent = 'Webhook: could not reach your server.'; }
+  } else meta.textContent = 'Opening your SMS app with all favourites filled in. If nothing opens, tap “Text everyone”.';
+  logEvent(ctx, ctx.test ? 'test sent' : 'alert prepared', fix);
+  try { location.href = smsUrl(rec.map(function (c) { return c.phone; }), msg); } catch (e) {}
+}
+$('#alAll').addEventListener('click', function () {
+  var c = currentCtx; if (!c || !c.rec) return;
+  location.href = smsUrl(c.rec.map(function (x) { return x.phone; }), c.msg);
+});
+$('#alCancel').addEventListener('click', cancelAlert);
+$('#alNow').addEventListener('click', function () { clearInterval(cdTimer); sirenStop(); dispatchAlert(); });
+$('#alClose').addEventListener('click', function () {
+  $('#alert').hidden = true; $('#alert').classList.remove('pulse'); alertOpen = false; sirenStop();
+});
+
+$('#simBtn').addEventListener('click', function () { ensureAudio(); startAlert('Simulated hard jerk', { test: true }); });
+$('#sosBtn').addEventListener('click', function () {
+  ensureAudio();
+  if (!S.watch && navigator.geolocation) startWatch();
+  startAlert('Manual SOS pressed', { test: false, immediate: true });
+});
+
+/* ---------- log ---------- */
+function logEvent(ctx, what, fix) {
+  history.unshift({ ts: Date.now(), reason: ctx.reason, what: what, test: ctx.test, loc: fix ? fix.lat.toFixed(5) + ', ' + fix.lng.toFixed(5) : '' });
+  history = history.slice(0, 8); store.set('history', history); renderHist();
+}
+function renderHist() {
+  var ul = $('#hist'); ul.textContent = '';
+  if (!history.length) { var e = document.createElement('li'); e.textContent = 'Nothing yet.'; ul.appendChild(e); return; }
+  history.forEach(function (h) {
+    var li = document.createElement('li');
+    li.textContent = fmtTime(h.ts) + ' · ' + h.reason + ' · ' + h.what + (h.loc ? ' · ' + h.loc : '');
+    ul.appendChild(li);
+  });
+}
+$('#clearHist').addEventListener('click', function () { history = []; store.set('history', history); renderHist(); });
+
+/* ---------- init ---------- */
+renderContacts(); renderSettings(); renderChips(); renderMode(); renderHist(); renderLoc();
+})();
+</script>
+</body>
+</html>
